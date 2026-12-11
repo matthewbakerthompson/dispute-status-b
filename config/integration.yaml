@@ -16,3 +16,19 @@ code_root: src
 
 auth:
   dependency: "app.integration.auth:verify_token"
+
+outbound:
+  # Payment processing platform disputes endpoint. The API credential is NOT stored here:
+  # it is read from the PAYMENTS_API_KEY environment variable (approved secret store).
+  base_url: "https://payments.internal.example/v2/disputes"
+  timeout_seconds: 2
+  retry:
+    max_attempts: 3
+    backoff_seconds: 0.2
+
+idempotency:
+  store: memory
+  ttl_seconds: 86400
+
+logging:
+  logger: integration

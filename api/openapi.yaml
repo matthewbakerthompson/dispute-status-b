@@ -1,0 +1,110 @@
+openapi: 3.0.3
+info:
+  title: Dispute status API
+  version: 1.0.0
+  x-interface-id: INT-CARD-DISPUTE-STATUS
+  description: Dispute status lookup and customer notes for the mobile banking app. Data is Confidential.
+servers:
+  - url: https://dispute-status-api.example.com
+security:
+  - oauth2: []
+paths:
+  /health:
+    get:
+      operationId: health
+      summary: Liveness check (public)
+      security: []
+      responses:
+        "200":
+          description: Service is up
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status: {type: string}
+  /v1/disputes/{dispute_id}:
+    get:
+      operationId: getDisputeStatus
+      summary: Current status of a dispute
+      parameters:
+        - $ref: "#/components/parameters/DisputeId"
+        - $ref: "#/components/parameters/CorrelationId"
+      responses:
+        "200":
+          description: Dispute status
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  dispute_id: {type: string}
+                  status: {type: string}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "404": {description: Dispute not found}
+        "502": {$ref: "#/components/responses/UpstreamFailure"}
+        "504": {$ref: "#/components/responses/UpstreamFailure"}
+  /v1/disputes/{dispute_id}/notes:
+    post:
+      operationId: addDisputeNote
+      summary: Add a customer note to a dispute
+      parameters:
+        - $ref: "#/components/parameters/DisputeId"
+        - $ref: "#/components/parameters/CorrelationId"
+        - name: Idempotency-Key
+          in: header
+          required: true
+          description: Unique per logical request. A repeated key replays the first response for 24 hours.
+          schema: {type: string, minLength: 1, maxLength: 128}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [note]
+              properties:
+                note: {type: string, minLength: 1, maxLength: 1000}
+            example:
+              note: "Customer confirms the card was in their possession."
+      responses:
+        "201":
+          description: Note added (or first response replayed)
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  dispute_id: {type: string}
+                  note_added: {type: boolean}
+        "400": {description: Idempotency-Key missing or malformed}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "404": {description: Dispute not found}
+        "422": {description: Invalid body, or Idempotency-Key reused with a different request}
+        "502": {$ref: "#/components/responses/UpstreamFailure"}
+        "504": {$ref: "#/components/responses/UpstreamFailure"}
+components:
+  securitySchemes:
+    oauth2:
+      type: oauth2
+      flows:
+        clientCredentials:
+          tokenUrl: https://idp.example.com/oauth2/token
+          scopes: {}
+  parameters:
+    DisputeId:
+      name: dispute_id
+      in: path
+      required: true
+      schema: {type: string, pattern: "^[A-Za-z0-9_-]{1,64}$"}
+    CorrelationId:
+      name: X-Correlation-ID
+      in: header
+      required: false
+      description: Echoed on the response and attached to every log line.
+      schema: {type: string}
+  responses:
+    Unauthorized:
+      description: Missing or invalid bearer token
+    UpstreamFailure:
+      description: The payment processing platform failed or timed out
