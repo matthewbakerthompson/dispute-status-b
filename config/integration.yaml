@@ -16,3 +16,19 @@ code_root: src
 
 auth:
   dependency: "app.integration.auth:verify_token"
+  issuer_env: "IDP_ISSUER"
+
+outbound:
+  base_url: "https://payments.internal.example/v2/disputes"
+  api_key_env: "DISPUTES_API_KEY"   # read from the approved secret store at runtime, never committed
+  timeout_seconds: 2
+  retry:
+    max_attempts: 3
+    backoff_seconds: 0.2
+
+idempotency:
+  store: "memory"
+  ttl_seconds: 86400
+
+logging:
+  logger: "integration"

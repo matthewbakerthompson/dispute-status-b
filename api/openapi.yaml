@@ -1,0 +1,116 @@
+openapi: 3.0.3
+info:
+  title: Dispute status API
+  version: 1.0.0
+  x-interface-id: INT-CARD-DISPUTE-STATUS
+servers:
+  - url: https://dispute-status.example.com
+security:
+  - oauth2: []
+components:
+  securitySchemes:
+    oauth2:
+      type: http
+      scheme: bearer
+  parameters:
+    CorrelationId:
+      name: X-Correlation-ID
+      in: header
+      required: false
+      schema: {type: string}
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: true
+      schema: {type: string}
+  headers:
+    CorrelationId:
+      description: Correlation identifier echoed back
+      schema: {type: string}
+  schemas:
+    Error:
+      type: object
+      properties:
+        detail: {type: string}
+    Dispute:
+      type: object
+      properties:
+        id: {type: string}
+        status: {type: string}
+    NoteRequest:
+      type: object
+      required: [note]
+      properties:
+        note: {type: string, maxLength: 1000}
+  responses:
+    Unauthorized:
+      description: Missing or invalid token
+      headers:
+        X-Correlation-ID: {$ref: '#/components/headers/CorrelationId'}
+      content:
+        application/json: {schema: {$ref: '#/components/schemas/Error'}}
+    ServerError:
+      description: Upstream or internal failure
+      headers:
+        X-Correlation-ID: {$ref: '#/components/headers/CorrelationId'}
+      content:
+        application/json: {schema: {$ref: '#/components/schemas/Error'}}
+paths:
+  /health:
+    get:
+      operationId: health
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/CorrelationId'
+      responses:
+        '200':
+          description: Service is healthy
+          headers:
+            X-Correlation-ID: {$ref: '#/components/headers/CorrelationId'}
+        '500': {$ref: '#/components/responses/ServerError'}
+  /v1/disputes/{dispute_id}:
+    get:
+      operationId: get_dispute_status
+      parameters:
+        - name: dispute_id
+          in: path
+          required: true
+          schema: {type: string}
+        - $ref: '#/components/parameters/CorrelationId'
+      responses:
+        '200':
+          description: Current dispute status
+          headers:
+            X-Correlation-ID: {$ref: '#/components/headers/CorrelationId'}
+          content:
+            application/json: {schema: {$ref: '#/components/schemas/Dispute'}}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '404': {description: Dispute not found}
+        '500': {$ref: '#/components/responses/ServerError'}
+        '502': {$ref: '#/components/responses/ServerError'}
+  /v1/disputes/{dispute_id}/notes:
+    post:
+      operationId: add_dispute_note
+      parameters:
+        - name: dispute_id
+          in: path
+          required: true
+          schema: {type: string}
+        - $ref: '#/components/parameters/CorrelationId'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/NoteRequest'}
+            example: {note: Customer says the charge was cancelled}
+      responses:
+        '202':
+          description: Note accepted for delivery to the payment platform
+          headers:
+            X-Correlation-ID: {$ref: '#/components/headers/CorrelationId'}
+        '400': {description: Missing Idempotency-Key}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '404': {description: Dispute not found}
+        '500': {$ref: '#/components/responses/ServerError'}
+        '502': {$ref: '#/components/responses/ServerError'}
