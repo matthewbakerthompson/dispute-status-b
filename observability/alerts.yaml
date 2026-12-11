@@ -1,0 +1,13 @@
+groups:
+  - name: dispute-status-api
+    rules:
+      - alert: DisputeStatusErrorRate
+        expr: sum(rate(http_requests_total{status=~"5..",interface_id="INT-CARD-DISPUTE-STATUS"}[5m])) / sum(rate(http_requests_total{interface_id="INT-CARD-DISPUTE-STATUS"}[5m])) > 0.05
+        for: 10m
+        labels: {interface_id: INT-CARD-DISPUTE-STATUS, signal: error_rate, severity: page}
+        annotations: {runbook_url: "https://docs.example.com/runbooks/dispute-status-api"}
+      - alert: DisputeStatusLatency
+        expr: histogram_quantile(0.95, sum(rate(http_request_duration_seconds_bucket{interface_id="INT-CARD-DISPUTE-STATUS"}[5m])) by (le)) > 2
+        for: 10m
+        labels: {interface_id: INT-CARD-DISPUTE-STATUS, signal: latency, severity: page}
+        annotations: {runbook_url: "https://docs.example.com/runbooks/dispute-status-api"}

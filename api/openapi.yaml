@@ -1,0 +1,76 @@
+openapi: 3.0.3
+info:
+  title: Dispute status API
+  version: 1.0.0
+  x-interface-id: INT-CARD-DISPUTE-STATUS
+servers:
+  - url: https://dispute-status.internal.example
+security:
+  - oauth2: []
+components:
+  securitySchemes:
+    oauth2:
+      type: http
+      scheme: bearer
+      description: OAuth2 access token issued by the enterprise IdP.
+  parameters:
+    CorrelationId:
+      name: X-Correlation-ID
+      in: header
+      required: false
+      schema: {type: string}
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: true
+      schema: {type: string, minLength: 1}
+    DisputeId:
+      name: dispute_id
+      in: path
+      required: true
+      schema: {type: string}
+  responses:
+    Unauthorized:
+      description: Missing or invalid token.
+    ServerError:
+      description: The payment platform or this service failed.
+paths:
+  /health:
+    get:
+      operationId: health
+      security: []
+      responses:
+        "200": {description: Service is up.}
+  /v1/disputes/{dispute_id}:
+    get:
+      operationId: getDisputeStatus
+      parameters:
+        - $ref: "#/components/parameters/DisputeId"
+        - $ref: "#/components/parameters/CorrelationId"
+      responses:
+        "200": {description: Current dispute status.}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "404": {description: Dispute not found.}
+        "502": {$ref: "#/components/responses/ServerError"}
+  /v1/disputes/{dispute_id}/notes:
+    post:
+      operationId: addDisputeNote
+      parameters:
+        - $ref: "#/components/parameters/DisputeId"
+        - $ref: "#/components/parameters/CorrelationId"
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [note]
+              properties:
+                note: {type: string, minLength: 1, maxLength: 2000}
+            example: {note: "Customer says the charge was cancelled."}
+      responses:
+        "201": {description: Note recorded. A repeated Idempotency-Key replays this response for 24h.}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "404": {description: Dispute not found.}
+        "502": {$ref: "#/components/responses/ServerError"}

@@ -16,3 +16,20 @@ code_root: src
 
 auth:
   dependency: "app.integration.auth:verify_token"
+  introspection_url_env: "IDP_INTROSPECTION_URL"
+
+outbound:
+  base_url: "https://payments.internal.example/v2/disputes"
+  # The producer API key is read from this environment variable (approved secret store). Never commit it.
+  api_key_env: "PAYMENTS_API_KEY"
+  timeout_seconds: 2
+  retry:
+    max_attempts: 3
+    backoff_seconds: 0.2
+
+idempotency:
+  store: "memory"
+  ttl_seconds: 86400
+
+logging:
+  logger: "integration"
