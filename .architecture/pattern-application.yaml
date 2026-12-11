@@ -1,0 +1,61 @@
+# PAT-001 claim (pattern section 8), approved at intake for initiative INIT-CARD-0042.
+# The grant in .architecture/grants/ is bound to this file's content: changing it needs re-approval.
+# pattern-verify checks it on every change: C01 complete, C03 sensitive data declares auth,
+# C05 retries have idempotency, C13 agrees with the code.
+pattern_application:
+  pattern_id: PAT-001
+  pattern_version: "1.0"
+  implementation_name: "Dispute status API"
+  change_reference: "INIT-CARD-0042"
+  implementation_owner_org_id: "group:default/card-servicing"
+  implementation_owner_contact: "card-servicing@example.com"
+
+  systems:
+    consumer_system_id: "mobile-banking-app"
+    producer_system_id: "payment-processing-platform"
+    platform_service_dependencies: ["api-gateway", "enterprise-idp"]
+
+  interface_record:
+    interface_id: "INT-CARD-DISPUTE-STATUS"
+    from_system: "mobile-banking-app"
+    to_system: "payment-processing-platform"
+    owner_org_id: "group:default/card-servicing"
+    status: "Proposed"
+    protocol: "REST"
+    frequency: "Synchronous"
+    direction: "Request-response"
+    data_classification: "Confidential"
+    auth_method: "OAuth2"
+    contract_reference: "api/openapi.yaml"
+    contract_version: "1.0.0"
+
+  reliability_controls:
+    timeout_policy: "2s per call, 3 attempts"
+    retry_policy: "bounded"
+    idempotency_strategy: "Idempotency-Key header on POST; first response replayed for 24h"
+    failure_modes_documented: true
+
+  observability:
+    logs_include_interface_id: true
+    logs_include_correlation_id: true
+    dashboard_link: "https://grafana.example.com/d/dispute-status-api"
+    alert_policy_link: "https://grafana.example.com/alerting/list?search=INT-CARD-DISPUTE-STATUS"
+    runbook_link: "https://docs.example.com/runbooks/dispute-status-api"
+
+  security:
+    encryption_in_transit: True
+    authn_authz_model: "oauth2"
+    secrets_management_approach: "approved secret store"
+
+  standards_assertions:
+    - standard_id: "INT-01"
+      applies: true
+      evidence_links: ["catalog-info.yaml"]
+    - standard_id: "INT-03"
+      applies: true
+      evidence_links: ["api/openapi.yaml"]
+
+  approval_and_exceptions:
+    fast_path_eligible: False
+    waiver_required: False
+    waiver_reference: ""

@@ -32,6 +32,20 @@ jobs:
 
       # The agent works with this repository's own token, so its git can reach no other
       # repository. GitHub's CLI and the network fetch tools are denied.
+      # governance:fetch:begin
+      # The governance release this repository pins, fetched and checked, never committed.
+      - name: Fetch the governance release
+        env:
+          RELEASES_URL: ${{ vars.GOVERNANCE_RELEASES_URL }}
+        run: |
+          release=$(sed -n 's/^release: *//p' .architecture/governance.lock)
+          sha256=$(sed -n 's/^sha256: *//p' .architecture/governance.lock | tr -d '"')
+          curl -fsSL "$RELEASES_URL/$release/agent-pack.zip" -o "$RUNNER_TEMP/agent-pack.zip"
+          echo "$sha256  $RUNNER_TEMP/agent-pack.zip" | sha256sum -c -
+          unzip -q "$RUNNER_TEMP/agent-pack.zip" -d .governance
+          pip install .governance/agent/tools/*.whl
+
+      # governance:fetch:end
       - name: Work the issue
         id: claude
         uses: anthropics/claude-code-action@v1

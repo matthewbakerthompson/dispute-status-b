@@ -1,0 +1,19 @@
+# This component's catalog entry. The service tier is governance's decision, made at intake.
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: dispute-status-api
+  title: Dispute status API
+  description: Dispute status and customer notes for the mobile banking app.
+  annotations:
+    # Identifiers only. Scores and results come from the grant registry, never from this file.
+    architecturemethod.io/initiative-id: INIT-CARD-0042
+    architecturemethod.io/pattern-grants: GRANT-2026-0211
+    architecturemethod.io/pattern-application: .architecture/pattern-application.yaml
+    architecturemethod.io/interface-id: INT-CARD-DISPUTE-STATUS
+    architecturemethod.io/service-tier: Tier 2
+spec:
+  type: service
+  lifecycle: production
+  owner: group:default/card-servicing
+  system: payment-processing-platform

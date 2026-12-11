@@ -1,0 +1,18 @@
+# PAT-001 integration settings. The identifiers below were written when the grant was applied:
+# keep them. The team adds the rest as it builds the service. pattern-verify reads:
+#   stack                        which rules apply (python-fastapi)
+#   interface_id                 must match the claim, the catalog entry and the contract (C13)
+#   app_entrypoint, code_root    where the behavioural probes import the app from (C08, C09, C11)
+#   auth.dependency              the function every secured operation depends on (C08)
+#   outbound.timeout_seconds     the timeout for calls to the producer system
+#   outbound.retry.max_attempts  bounded retries, 1 to 5 (C10); more than 1 means retry_policy "bounded" (C13)
+#   outbound.retry.backoff_seconds
+#   idempotency.store, idempotency.ttl_seconds   how replayed POSTs are recognised (C11)
+#   logging.logger               the logger the correlation probe reads (C09); default "integration"
+stack: python-fastapi
+interface_id: "INT-CARD-DISPUTE-STATUS"
+app_entrypoint: "app.main:app"
+code_root: src
+
+auth:
+  dependency: "app.integration.auth:verify_token"

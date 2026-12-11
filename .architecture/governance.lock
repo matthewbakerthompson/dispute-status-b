@@ -1,0 +1,5 @@
+# Pins the governance release this repository builds against. Written when the grant was applied.
+release: v1.0.0
+store: governance-releases
+asset: agent-pack.zip
+sha256: "10b0e98efa658f89e849bc6484b79b69f4aa98d0d956871ded4d192563191f46"

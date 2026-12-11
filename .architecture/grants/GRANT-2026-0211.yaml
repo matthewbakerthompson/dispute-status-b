@@ -1,0 +1,27 @@
+# Issued by the governance registry. Unsigned: signing is a later phase.
+grant:
+  grant_id: GRANT-2026-0211
+  initiative_id: INIT-CARD-0042
+  pattern:
+    id: PAT-001
+    version: '1.0'
+  scope:
+    components:
+    - component:default/dispute-status-api
+  decision: Granted
+  authority:
+    tier: ARB
+    ref: ARB-2026-12-09
+  checkpoints:
+  - pr
+  - build
+  - prod
+  - operate
+  conditions: []
+  waivers: []
+  issued_at: '2026-12-11'
+  expires_at: '2027-06-11'
+  claim:
+    path: .architecture/pattern-application.yaml
+    sha256: 0ee02582e04ec7fd3dc39ca5c676b08440437149200ddf0f4b6c4c814cf131af
+  signature: null
